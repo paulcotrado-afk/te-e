@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Te extraño</title>
+
+<style>
+body {
+margin:0;
+font-family:Georgia,serif;
+background:black;
+color:white;
+overflow:hidden;
+}
+
+/* estrellas */
+canvas {
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* contenedor */
+.container {
+width:90%;
+max-width:800px;
+margin:auto;
+text-align:center;
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+}
+
+/* texto */
+#pagina {
+white-space:pre-line;
+line-height:1.8;
+font-size:18px;
+opacity:1; /* 👈 CAMBIO IMPORTANTE */
+}
+
+/* botones */
+button {
+margin:10px;
+padding:10px 20px;
+border:none;
+border-radius:20px;
+background:rgba(255,255,255,0.2);
+color:white;
+cursor:pointer;
+}
+
+/* progreso */
+.progress {
+position:fixed;
+top:0;
+width:100%;
+height:5px;
+background:#222;
+}
+
+.bar {
+height:5px;
+width:0%;
+background:white;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO REAL (SOLUCIÓN DEFINITIVA) -->
+<audio id="music" loop controls>
+<source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="stars"></canvas>
+
+<div class="progress"><div id="bar" class="bar"></div></div>
+
+<div class="container" id="portada">
+<h1 style="font-size:50px;">Te extraño</h1>
+<h3>Paulito y Lily</h3>
+<button onclick="startBook()">Entrar</button>
+</div>
+
+<div class="container" id="libro" style="display:none;">
+<div id="pagina"></div>
+<button onclick="prevPage()">⬅</button>
+<button onclick="nextPage()">➡</button>
+<button onclick="activarMusica()">🎵 Activar música</button>
+</div>
+
+<script>
+
+let paginas = [
+`Antes me la pasaba imaginando como podria ser nuestra boda y ahora lo único que puedo imaginar es como sería volver a sentir la calidez de un abrazo tuyo. Antes decía que no me podía imaginar un mundo en el que no estuviera a tu lado y ahora que estoy en ese mundo me la paso vagando en mis pensamientos imaginándome un mundo en el que sigo a tu lado. Sigo sin aceptar estar realidad y la verdad sigo sin poderme imaginar un futuro en el que no estés a pesar de que ya te hayas marchado. Quiero tener una boda contigo, me gustaría casarme y entregarme a ti, me hubiera gustado practicar como sería nuestra boda y fantasear juntos sobre ella. ahora solo yo fantaseo con eso, me encantaria verte con ese vestido blanco siempre pero odio despertarme y volver a la realidad en la que probablemente nunca lo vea de verdad.`,
+`suele mi mente recordar que pasa que tengo y que esta pasando es acaso que estere siendo egoísta al pensar que aún puedo volver a tu lado? Creo que si, no creo que tú quieras volver a estar conmigo. ¿Me hace mala persona querer volver contigo a pesar de qué tú no quieras? Tu siempre me has cumplido mis caprichos, ahora que me toca elegir a mi, no se que hacer, ya que realmente dudo que tú quieras volver, o tal vez me equivoque. De cualquier manera prefiero vivir creyendo que aún hay posibilidad de volver, aunque no sea más que un sueño, eso no afecta a nadie, ¿verdad? Probablemente solo me afecte a mí. Creo que estoy siendo egoísta conmigo mismo al creer eso. Creo que solo estoy sobrepensando de nuevo.`,
+`A veces estoy en algún lugar y desearía que estuvieras ahí conmigo, siento que embelleces las cosas siempre, como si tu mera presencia fuese suficiente para hacer de un momento algo memorable. Me bastaría con estar un rato solo admirándote sin hacer nada más para hacer de ese momento lo mejor de mi vida. Hacías que mi mundo gris se llenara de arcoiris con tu presencia, hacías que el mundo girara y se sintiera vivo de nuevo. Es horrible vivir en una escala de grises ahora, dias monótonos y aburridos. Sé que con tu presencia harías de estos dias los mejores, aunque hiciéramos lo mismo siempre, porque por alguna extraña razón haces que cada día sea un día memorable, un día que no quiero que acabe nunca.`,
+
+`el pasar de los dias Poco a poco deja de doler, pero eso también duele, lo que antes era dolor diario ahora no es más como una presión constante que nunca se va. Me he acostumbrado a tu ausencia, a ya no escribirte o esperarte. No se si solo me he acostumbrado a vivir con esa falta. Creo que el dolor no está dejando de doler, tal vez solo lo tolero más cada día y me he acostumbrado a él, ahí es cuando más duele.`,
+
+`Mi mayor miedo era tu ausencia, me daba mucho miedo volver a quedarme solo, me daba terror volver a esos días grises y aburridos. No estaba preparado para volver a esto, me había acostumbrado tanto a ti que se me había olvidado esta sensación tan vacía qué es estar sin nadie quien te apoye. Ahora que mi mayor miedo se cumplió, tengo uno nuevo, el cual es nunca dejarme de odiar. De nuevo estoy solo en este agujero tan profundo y oscuro.`,
+
+`Hubiera deseado no haber esperado tanto para arreglar mis errores, por mucho tiempo siempre esperé el momento "perfecto" para hacerlo, una tontería la cual me paró a pensar ahora y creo que no tiene mucho sentido. Me siento culpable e insuficiente, pensar en todo el tiempo que tuve para arreglarlo y sin embargo nunca hice nada por ese momento "perfecto" Volvería al pasado para abofetearme y hacer las cosas de una vez por todas sin esperar nada. Mi manera de pensar es muy rara, y parece que el único que la entiende soy yo mismo. Nunca hay un momento perfecto para algo.`,
+
+`Me equivoqué, cometí muchos errores y cuando los intenté arreglar ya era demasiado tarde. No me voy a quitar la culpa de algo que claramente la tengo, mucho menos victimizarme. Pero lo que sí quiero es enmendar mi error y cargar con el peso de el. Quiero levantarme y caminar sin que me tiemblen las piernas por aquel peso, y no pienso rendirme en lo absoluto hasta lograrlo. Lo hago por ti, porque a pesar de que ya no estés como antes, sigues siendo quien me motiva día con día, sigues siendo la persona que amo, sigues siendo mi razón de vivir.`,
+
+`Un cielo cubierto de estrellas brillantes, cada una iluminando la inmensa oscuridad. Me siento a ver aquel cielo hermoso y es inevitable volver a pensar en ti. Te encuentro en cada estrella, la cual resalta entre la oscuridad haciéndola aún más especial. Te encuentro pero estás lejos de mi, muy lejos. No puedo hacer más que admirarte desde la distancia viendo como brillas día con día. Claro que me gustaría estar a tu lado, pero desafortunadamente no me toco a mí ese camino. Tendre que verte desde lejos brillar, mientras opacas a los demás, mientras te extraño cada día más.`,
+
+`Me encanta dormir, es el único lugar en el que puedo estar a tu lado. Daría lo que fuera para que mis suenos se hicieran realidad. Me encantaría cerrar los ojos y que al volverlos a abrir estuvieras tú ahí esperándome a que despertara. El único momento en el que te puedo ver y estar junto a es en mis sueños. Me encantaría poder estar tumbado en el piso junto a ti. Tal vez no intercambiemos una sola palabra, podríamos no estar haciendo nada. Sin embargo me bastaría eso para volver a tener la paz que tanto deseo. Eres la única que me la puede otorgar.`,
+
+`Me gustaría dejar de sentir un rato, liberarme de todo pensamiento y distraerme con otra cosa. No tengo energías para nada, solo quiero quedarme tumbado en mi cama pero a la vez no puedo hacerlo, hice una promesa que pienso cumplir. Sin embargo no estaría mal un descanso de todo este peso, sé que va en contra del estereotipo del "hombre fuerte que aguanta todo" y a pesar de que me parezca una tontería no puedo ignorar que en ocasiones me afecta. Simplemente me encantaría tomarme unas vacaciones de unas cuantas horas de todo esto que no me deja descansar. Tal vez aún me falte algo que hacer para estar completo, tal vez te necesite de nuevo para saberlo.`,
+
+`Eres aquella chica la cual aparece en mis sueños. No puedo ver tu rostro, ya que es borroso. Pero si reconozco tu aroma y esa calidez que transmites al hablar. Sé que sin duda eres tu aquella chica. Quisiera poder estar mas tiempo con ella. Y ya que no puedo pasar tiempo contigo en la realidad, me gustaria pasarlo con ella en esos sueños para siempre.`,
+
+`¿Y si te dijera que quiero volver contigo? Después del tiempo que ha pasado te sigo pensando cada noche antes de dormir, cada mañana antes de levantarme y cada tarde antes de salir de mi casa. Pero aun diciendo eso se queda corto con las veces que te pienso en realidad. Mantengo mi mente ocupada diariamente pero sin embargo te sigo pensando. Me he acostumbrado no te mentire, ya no es un dolor punzante y continuo diario, es más como una molestia la cual me he acostumbrado tanto que solo la noto cuando no estoy ocupado. Es cansado, pero por alguna extraña razón siento que es mi manera de estar vivo. Me duele, pero no quiero soltarlo, no quiero soltarte.`,
+
+`Prácticamente no sé nada de ti ahora y no sé qué pensar al respecto. Es como si de nuevo fuéramos dos desconocidos, lo raro es que sé perfectamente cómo se sienten tus labios y como se sienten tus abrazos. No puedo ignorar esa sensación que siento a diario. No puedo ignorarte y decir que eres una simple desconocida.`,
+
+`Te extrano, pero tambien extrano lo que fui cuando me mirabas como si el mundo tuviera sentido. Esa versión de mi que solo tú tuviste y solo tú tendrás. La envidio tanto porque se que no volveré a sentirme así de nuevo, lleno de vida y de tranquilidad. El fue mucho mejor que yo y ahora mi meta es llegar a ser lo que una vez fui. Quiero ser aquel niño inocente el cual estaba cegado por el amor, quiero volver a sentir aquellas mariposas en el estómago cuando te iba a ver, quiero volverme a enamorar de ti de nuevo y volver a tener nuestra historia de amor, para que esta vez tenga un final diferente, un final el cual nunca llegué.`,
+
+`Soy terriblemente complicado y dificil de entender. No hay como culparte si la culpa desde el principio la tuve yo, me comporte de manera inmadura cuando tú sabías perfectamente lo que querias. No significa que yo no tuviera las cosas en claro, pero mi torpeza nos llevo a fin de nuestra historia. No me hare el tonto, te sigo amando y sigues en mi corazón, te prometi que siempre estarias ahí y lo cumpliré, aunque tal vez ya no quieras estar ahi. No pretendo librarme de la culpa, solo quiero poder sentir esta sensación de amor por un rato muy largo, uno que dure toda la vida.`,
+
+`tu ausencia se sintió tan diferente por qué sin pensarlo aun estando juntos estábamos tan lejos de comprendernos. Yo te quería amar, espero que algún día lo aceptes. Las cosas bien o mal fueron reflejo de nuestras acciones, admito que cometí errores, admito que lloré tu partida y admito que te extrañé cuando reía, extrañé ese "ay mi amor" tan característico que hacías cuando decía algo lindo de ti, extraño todas las miradas que esquivaste porque sabías que me amabas que si nos veíamos de frente no lo podrías ocultar. Hoy no estás y no sé cómo olvidarme de ti, no sé si haya una forma de hacerlo o simplemente siga con mi vida hasta encontrarme Si me dieran a elegir, acabaría con todo y te iría a buscar, con la certeza de que en el fondo tu también me extrañas y que olvidariamos todo y volveriamos a empezar.`,
+
+`Quisiera poder ser un astronauta y así poder viajar al espacio para perderme entre las estrellas. Quisiera divagar en mi mente mientras floto en la oscuridad infinita, buscándote en cada constelación, en cada nebulosa y galaxia lejana. Aunque sé que a donde busqué o miré, nunca encontraré tu brillo. Porque tu luz dejó de iluminarme hace tiempo. A veces cierro los ojos y finjo que aún puedo alcanzarte, que tal vez si extiendo mi mano en el infinito pueda tocar la tuya una última vez. Pero lo único que toco son polvos de estrellas y el vacío de tu ausencia, el cual es más grande que cualquier galaxia.`,
+
+`Te esperaría un millón de años si fuera necesario solo para poder estar a tu lado nuevamente. Tal vez parezca una eternidad para cualquier otra persona, pero un millón de años no serían nada si supiera que al final del camino estás tú. Esperaría pacientemente, pasaría tormentas, noches y amaneceres solo para poder sentir una vez más tu presencia. Si un millón de años fueran necesarios, yo estaría de rodillas esperándolos, con tal de sentir tu cálido abrazo una vez más y saber que al fin estás aquí, conmigo.`,
+
+`Quisiera poder pausar el tiempo, no para volver atrás, sino para quedarme justo en ese momento donde todavia no sabía cómo se sentia perderte. Quisiera perderme en esos días donde hablar contigo era lo más normal del mundo, donde no tenia que fingir que estaba bien porque contigo ... realmente lo estaba. A veces intento convencerme de que ya te solté, que ya aprendí a vivir sin ti, pero hay partes de mí que aún se quedan esperando sin hacer ruido. Y es extraño ... porque no te espero, pero tampoco te dejo ir del todo. Es como si mi corazón entendiera la realidad, pero se negara a aceptarla por completo. Me dijiste que te esperara ... y aunque no detuve mi vida, hay algo dentro de mí que guardó un espacio por si volvías. Pero el tiempo pasa, y empiezo a entender que no todo lo que amamos está destinado a quedarse. A veces miro al cielo y me pregunto si en algun lugar del universo existe una versión de nosotros donde todo sí funcionó. Pero aqui ... en esta realidad, solo me queda aprender a seguir sin perderme a mi en el intento.`,
+
+`Quisiera vivir un poco más en el pasado. La nostalgia es una hermosa mentira, solo nos ensena las cosas bonitas mientras nos esconde el porque acabaron. Nos convencemos a nosotros que lo que se fueron es mejor que lo que tenemos ahora. Me quedo viviendo en momentos los cuales ya no existen, entregandole mi presente a un pasado muerto para otros. Otros los cuales encontraron paz soltando algo a lo que me sigo aferrando. Queremos vivir en un mundo lleno de fantasmas queriéndoles dar más vida mientras tú quemas poco a poco la tuya. Quisiera tener la fuerza para soltar. Pero ahora solo quiero quedarme un rato mas en esta hermosa mentira, aunque eso implique dejar morir mi presente.`,
+
+`A veces me encuentro solo en mi habitacion sin nada que hacer, como si el mundo se detuviera por un tiempo. Me hace sentirme bastante solo. Sé perfectamente que podría dormirme durante horas y al despertar no tendría ni una sola notificación en mi celular. Aún me es extraño eso, antes siempre estabas en mi bandeja de entrada, eras esa notificación la cual su tono era diferente y la única que contestaba al instante. Sabía que al revisar mi teléfono tendría un mensaje tuyo esperando y eso me hacía sentirme acompañado. A veces sigo revisando mi celular aunque no haya sonado, solo para ver si por alguna causalidad hay un mensaje tuyo esperándome.`,
+
+`Quisiera poder borrar la duda, no para olvidarte, sino para dejar de preguntarme qué hubiera pasado si todo fuera distinto. Quisiera regresar a esos momentos donde no existían las señales confusas, donde no tenía que adivinar si me querías o si solo era costumbre para ti. A veces creo que ya entendi todo, que lo nuestro terminó donde tenía que terminar, pero luego apareces ... y todo dentro de mí se vuelve a desordenar. Y es raro ... porque puedo estar frente a ti y sentir que estás lejos, como si ya no fuéramos lo que fuimos, pero tampoco completos desconocidos. Me hablaste como si nada, como si el pasado no pesara, y yo respondí igual ... aunque por dentro habia mil cosas que no dije. No te espero, pero tampoco cierro la puerta del todo, y eso es lo que más me confunde ... porque sé que merezco avanzar, pero hay algo en mí que aún se queda contigo. Tal vez no es amor lo que me detiene, tal vez es la historia que no terminé de soltar, o la versión de nosotros que nunca tuvo un final claro. Y mientras todo sigue ... yo aprendo poco a poco que no todo lo que se siente fuerte está destinado a quedarse. Y que a veces, soltar no es dejar de querer ... es dejar de insistir donde ya no hay lugar.`,
+
+`Que nostalgia tan inmensa la que me inunda a diario cuando recuerdo algo de ti. Con el simple hecho de despertar me acuerdo de ti y no puedo hacer más que seguir como si no pasara nada. Quiero hablar una vez más contigo pero no puedo, siento que con el simple hecho de ponerme enfrente tuyo temblaría y se me quebraria la voz. Tengo miedo, lo admito, no quiero que pase eso y mi manera de que no pase es evitándolo, lo sé, es cobarde. Quiero poder hablar contigo de nuevo pero ni siquiera sé de que hablariamos, probablemente de lo que sea, como siempre ha sido.`,
+
+`La calidez de tu mano es algo que nunca volveré a poder sentir. Me hacía sentir tranquilo, en paz. Me decías que todo iba a estar bien sin siquiera decir una palabra. Bastaba con una caricia tuya para saberlo. Extraño tanto esa sensación, me hace extrañarla más saber que no podré saber que se siente nunca más. Me arrepiento de no sostener tu mano tanto como hubiera querido, nunca se me pasó por la cabeza que algún día la podría perder. Ahora que no está, daría lo que fuera por tan solo sostenerla una vez más para volver a sentir la calidez de tu mano.`,
+
+`Siempre me dicen que esta mal volver con la persona que amaste porque es como leer un libro dos veces, el final nunca cambiara. Suena logico, pero nosotros no somos papel y tinta, somos personas, las cuales a diferencia de un libro, podemos cambiar muchas cosas de nosotros. Se que ahora es demasiado pronto para poder decir que he cambiado, pero quiza en unos años sea así, y cuando asi sea quiero poder volver a encontrarte para intentarlo una vez más. Me da igual estar contra todo pronóstico, se que si mejoro lo suficiente y me esfuerzo podré estar a tu lado de nuevo. La vida no se trata de no equivocarse, sino de tener el valor de escribir un final distinto con la misma persona. Quiero hacerlo y escribir otro final en nuestra historia, uno el cual los dos podamos ser felices juntos.`,
+
+`Espero te encuentres bien. Te escribo con motivo y corazón, no sé si realmente leas estas cartas, la cual ansío que llegues y la abras. No me refiero físicamente, sino que la sientas con corazón y mente. Este es mi medio para poder escribirte aunque no sé si realmente sigues. Este es el inicio de mi carta, solo espero que algún día la leas, ya que mi corazón lo lamenta.`,
+
+`Extraño el poder escribirte diario, contarte con emoción mi dia y escucharte sobre como te fue. Es muy rara la vez que hablamos y no te mentiré, duele. A pesar del tiempo aún quiero saber tu día, lo que comiste, lo que hiciste. Ahora que no sé ni a qué hora te despertaste o dormiste me doy cuenta de lo mucho que perdi. Volvería a aquel tiempo donde me podias contar tu dia con alegria apenas me dieran la oportunida, lástima que no se puede. Te sigo extrañando por más loco que suene, sigo pensándote, sigo preocupándome. Sigo amándote.`,
+
+`Vivo en una burbuja, la cual me hace pensar que algun día podremos volver. Tal vez me esté engañando, pero prefiero vivir en engañado a vivir en un mundo en el que no estás. Puede que suene inmaduro, lo sé, pero creo que soy feliz así, eso creo creer yo. Al final de cuentas eso es lo que me hace seguir queriendo mejorar día con día. Mi burbuja no es linda si te soy sincero, pero a pesar de eso no se porque no quiero salir de ella. Creo que mi amor por ti es más grande que cualquier otra cosa, dudo que eso cambie algún día.`,
+
+`Desearia poder haber apreciado más esos momentos, ahora es tarde y no puedo hacer nada más que quedarme vagando en mis fantasias y lamentando los errores que cometi. Me siento un tonto al quedarme sobrepensando por las noches mientras miro el oscuro techo de mi cuarto. Imaginando escenarios diferentes en los cuales si actúe bien. Desearía haberte podido entenderte mas el tiempo que estuve a tu lado, desearia haberte podido conocer más. Te fuiste muy pronto de mi vida y eso no me lo esperaba para nada. No estaba preparado y ahora me toca pagar el castigo por mis pecados. Ahora solo espero poder mejorar y seguir adelante para poderte demostrar que he podido mejorar, es lo que tú siempre quisiste de mi.`,
+
+`Mi vida te pertenece, soy tuyo. Sé que para ti no significa nada ya, tal vez sea en vano, pero quiero poder pertenecerte. Puedes hacer conmigo lo que quieras, quiero permanecer a tu lado mucho más tiempo y me da igual el tiempo que tenga que esperar para lograrlo, porque lo vales, daria mi vida por ti si fuera necesario porque en el fondo te sigo amando. Me entrego por completo a ti dándote el permiso de poder hacer lo que quieras conmigo, solo déjame permanecer a tu lado una vez más.`,
+
+`Condenado a vivir sin ti. No hay peor castigo del amor que tener que vivir sin la persona la cual amas. Es cruel, es triste, es horrible. No crei que fuera tan cruel el amor, siempre dicen que es hermoso y la mejor sensación del mundo. Pero el verdadero amor duele, aquellos que dicen que es bonito es porque aun no lo viven de verdad. Es amor es cruel, el amor quita, no existe final bueno en eso. Pero por alguna extraña razón siempre terminamos amando a alguien, siempre queremos decir: "te amo" sin saber qué significa realmente, es meramente subjetivo todo y aqui estamos queriendo usarlo y sentirlo. La verdad es que esas cinco letras no empaquetan lo que sigo sintiendo por ti, nunca lo harán. Te extraño más que el primer dia, también te amo más que el primer día.`,
+
+`mi dulce lily no pude dormir por que se que lo nuestro ha termino, ya no tengo ningun resentimiento por que se que lo nuestro fue real y si algun dia, en nuestras nuevas vidas nos llegamos a encontrar te vere con gusto y recordare el tiempo que pasamos sobre el valcon aprediendo uno del otro y sobre el amor.`
+];
+
+let index=0;
+
+function startBook(){
+
+let audio = document.getElementById("music");
+
+audio.play().catch(() => {
+console.log("El navegador bloqueó el autoplay");
+});
+
+// cambiar pantalla
+document.getElementById('portada').style.display="none";
+document.getElementById('libro').style.display="block";
+
+showPage();
+}
+
+function showPage(){
+let p=document.getElementById('pagina');
+
+// 👇 SIN setTimeout (esto arregla el bug)
+p.innerText=paginas[index];
+
+document.getElementById("bar").style.width=
+((index+1)/paginas.length*100)+"%";
+}
+
+function nextPage(){
+if(index<paginas.length-1){
+index++;
+showPage();
+}
+}
+
+function prevPage(){
+if(index>0){
+index--;
+showPage();
+}
+}
+
+function activarMusica(){
+document.getElementById("music").play();
+}
+
+/* estrellas */
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+for(let i=0;i<150;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height
+});
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="white";
+
+stars.forEach(s=>{
+ctx.fillRect(s.x,s.y,2,2);
+s.y+=0.2;
+if(s.y>canvas.height)s.y=0;
+});
+
+requestAnimationFrame(draw);
+}
+draw();
+
+</script>
+
+</body>
+</html>
